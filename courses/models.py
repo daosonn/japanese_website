@@ -1,0 +1,48 @@
+from django.db import models
+from django.utils.translation import gettext_lazy as _
+
+class Course(models.Model):
+    name = models.CharField(_("Course Name"), max_length=200)
+    description = models.TextField(_("Description"), blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = _("Course")
+        verbose_name_plural = _("Courses")
+        ordering = ['name']
+
+    def __str__(self):
+        return self.name
+
+
+class Lesson(models.Model):
+    course = models.ForeignKey(
+        Course,
+        on_delete=models.CASCADE,
+        related_name="lessons",
+        verbose_name=_("Course")
+    )
+    title = models.CharField(_("Lesson Title"), max_length=200)
+    description = models.TextField(_("Description"), blank=True)
+    order = models.PositiveIntegerField(_("Order"), default=0)
+    video_url = models.URLField(_("Video URL"), blank=True, null=True)
+    video_file = models.FileField(
+        _("Video File"),
+        upload_to="lessons/videos/",
+        blank=True,
+        null=True,
+        help_text=_("Upload video file (mp4, webm, …) nếu không dùng YouTube URL.")
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)  
+
+    class Meta:
+        verbose_name = _("Lesson")
+        verbose_name_plural = _("Lessons")
+        ordering = ['course', 'order']
+        unique_together = (('course', 'order'),)
+
+    def __str__(self):
+        return f"{self.course.name} – {self.title}"
+    
